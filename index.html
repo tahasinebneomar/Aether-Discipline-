@@ -1,0 +1,1180 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Shield, 
+  Lock, 
+  Unlock, 
+  Timer, 
+  TrendingUp, 
+  Award, 
+  AlertTriangle, 
+  Sliders, 
+  Moon, 
+  Sun, 
+  Globe, 
+  Eye, 
+  Play, 
+  Square, 
+  Bell, 
+  Settings,
+  ChevronRight,
+  Info,
+  Flame,
+  Plus,
+  Trash2,
+  Calendar,
+  LockKeyhole,
+  CheckCircle2,
+  X,
+  Smartphone
+} from 'lucide-react';
+
+// Translations Dictionary
+const TRANSLATIONS = {
+  en: {
+    appName: "AETHER DISCIPLINE",
+    tagline: "Futuristic Shield Against Mobile Addiction",
+    dashboard: "Dashboard",
+    appLock: "App Lock",
+    focusMode: "Deep Focus",
+    analytics: "Analytics",
+    settings: "Settings",
+    activeLocks: "Active Core Locks",
+    lockApp: "Quantum App Lock",
+    setTimer: "Set Restriction Timer",
+    antiUninstall: "Anti-Uninstall Matrix",
+    antiUninstallDesc: "Locks system package manager. App cannot be deleted during active sessions using administrative overlay simulations.",
+    activate: "Activate Protection",
+    active: "Active & Guarded",
+    hours: "Hours",
+    minutes: "Minutes",
+    selectApp: "Select Target App",
+    streak: "Discipline Streak",
+    days: "Days",
+    focusScore: "Focus Index",
+    lockedAppsCount: "Shielded Apps",
+    motivationQuote: "The future belongs to those who control their present focus.",
+    quoteAuthor: "Aether Protocol",
+    startFocus: "Initiate Deep Focus",
+    stopFocus: "Terminate Session",
+    focusTimerDesc: "Blocks all non-essential application packages and notifications instantly.",
+    dailyConsistency: "Daily Synapse Log",
+    completed: "Completed",
+    failed: "Failed",
+    pending: "Pending",
+    productivityLevel: "Productivity Frequency",
+    screenTimeSaved: "Screen Time Repurposed",
+    blockPower: "Shield Intensity",
+    addCustomApp: "Add Quantum Registry",
+    searchApp: "Search standard system applications...",
+    language: "System Language",
+    theme: "Core Interface Theme",
+    uninstallationLocked: "SECURE CORE: Anti-Uninstall override is active. Device removal package is restricted.",
+    lockSuccess: "Quantum Lock successfully projected onto selected app!",
+    unlockFailed: "ACCESS DENIED: Shield is locked in quantum state. You must wait for the timer to expire.",
+    focusInit: "Deep Focus field initialized. Outer notifications vaporized.",
+    focusTerminated: "Focus field collapsed.",
+    lockConfirmTitle: "Confirm Quantum Bind",
+    lockConfirmDesc: "This application will be completely inaccessible until the timer expires. Absolute locking protocol is strictly enforced.",
+    confirm: "Authorize Bind",
+    cancel: "Abort",
+    bengali: "বাংলা",
+    english: "English",
+    lockedAppsLabel: "Restricted Registries",
+    addNewAppPlaceholder: "Enter app name (e.g., Facebook, Instagram)",
+    timeRemaining: "Time Remaining",
+    minutesAbbrev: "m",
+    hoursAbbrev: "h",
+    secondsAbbrev: "s"
+  },
+  bn: {
+    appName: "এথার ডিসিপ্লিন",
+    tagline: "মোবাইল আসক্তি মুক্তির ফিউচারিস্টিক শিল্ড",
+    dashboard: "ড্যাশবোর্ড",
+    appLock: "অ্যাপ লক",
+    focusMode: "ডিপ ফোকাস",
+    analytics: "অ্যানালিটিক্স",
+    settings: "সেটিংস",
+    activeLocks: "সক্রিয় কোর লকসমূহ",
+    lockApp: "কোয়ান্টাম অ্যাপ লক",
+    setTimer: "সীমাবদ্ধতা টাইমার সেট করুন",
+    antiUninstall: "অ্যান্টি-আনইনস্টল ম্যাট্রিক্স",
+    antiUninstallDesc: "সিস্টেম প্যাকেজ ম্যানেজার লক করে। সক্রিয় সেশন চলাকালীন অ্যাডমিনিস্ট্রেটিভ ওভারলে সিমুলেশনের মাধ্যমে অ্যাপটি মুছে ফেলা যাবে না।",
+    activate: "সুরক্ষা সক্রিয় করুন",
+    active: "সক্রিয় ও সুরক্ষিত",
+    hours: "ঘণ্টা",
+    minutes: "মিনিট",
+    selectApp: "টার্গেট অ্যাপ নির্বাচন করুন",
+    streak: "ডিসিপ্লিন স্ট্রাইক",
+    days: "দিন",
+    focusScore: "ফোকাস ইনডেক্স",
+    lockedAppsCount: "সুরক্ষিত অ্যাপস",
+    motivationQuote: "ভবিষ্যত তাদেরই যারা তাদের বর্তমান ফোকাস নিয়ন্ত্রণ করতে পারে।",
+    quoteAuthor: "এথার প্রোটোকল",
+    startFocus: "ডিপ ফোকাস শুরু করুন",
+    stopFocus: "সেশন সমাপ্ত করুন",
+    focusTimerDesc: "সমস্ত অপ্রয়োজনীয় অ্যাপ্লিকেশন প্যাকেজ এবং নোটিফিকেশন তাৎক্ষণিকভাবে ব্লক করে দেয়।",
+    dailyConsistency: "দৈনিক সিন্যাপ্স লগ",
+    completed: "সম্পন্ন",
+    failed: "ব্যর্থ",
+    pending: "অপেক্ষমান",
+    productivityLevel: "উৎপাদনশীলতা ফ্রিকোয়েন্সি",
+    screenTimeSaved: "বাঁচানো স্ক্রিন টাইম",
+    blockPower: "শিল্ডের তীব্রতা",
+    addCustomApp: "নতুন কোয়ান্টাম রেজিস্ট্রি",
+    searchApp: "সিস্টেম অ্যাপ্লিকেশন খুঁজুন...",
+    language: "সিস্টেমের ভাষা",
+    theme: "কোর ইন্টারফেস থিম",
+    uninstallationLocked: "সুরক্ষিত কোর: অ্যান্টি-আনইনস্টল ওভাররাইড সক্রিয় আছে। ডিভাইস রিমুভাল প্যাকেজ সীমাবদ্ধ।",
+    lockSuccess: "নির্বাচিত অ্যাপে সফলভাবে কোয়ান্টাম লক প্রক্ষেপণ করা হয়েছে!",
+    unlockFailed: "অ্যাক্সেস প্রত্যাখ্যান: শিল্ড কোয়ান্টাম অবস্থায় লক করা আছে। টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করতে হবে।",
+    focusInit: "ডিপ ফোকাস ফিল্ড শুরু হয়েছে। বাইরের নোটিফিকেশন ব্লক করা হয়েছে।",
+    focusTerminated: "ফোকাস ফিল্ড বন্ধ করা হয়েছে।",
+    lockConfirmTitle: "কোয়ান্টাম বাইন্ড নিশ্চিত করুন",
+    lockConfirmDesc: "টাইমার শেষ না হওয়া পর্যন্ত এই অ্যাপ্লিকেশনটি সম্পূর্ণ অ্যাক্সেস অযোগ্য থাকবে। পরম লকিং প্রোটোকল কঠোরভাবে বলবৎ করা হয়েছে।",
+    confirm: "বাইন্ড অনুমোদন করুন",
+    cancel: "বাতিল করুন",
+    bengali: "বাংলা",
+    english: "English",
+    lockedAppsLabel: "সীমাবদ্ধ রেজিস্ট্রি",
+    addNewAppPlaceholder: "অ্যাপের নাম লিখুন (যেমন: Facebook, Instagram)",
+    timeRemaining: "অবশিষ্ট সময়",
+    minutesAbbrev: "মি.",
+    hoursAbbrev: "ঘণ্টা",
+    secondsAbbrev: "সে."
+  }
+};
+
+const MOTIVATIONAL_QUOTES = [
+  { en: "Self-discipline is the core code of freedom.", bn: "আত্ম-নিয়ন্ত্রণ হলো স্বাধীনতার মূল কোড।" },
+  { en: "The pain of discipline is temporary; the shame of distraction is permanent.", bn: "শৃঙ্খলার কষ্ট সাময়িক; কিন্তু বিভ্রান্তির গ্লানি চিরস্থায়ী।" },
+  { en: "Starve your distractions. Feed your focus.", bn: "আপনার মনোযোগের ব্যাঘাত ঘটানো বিষয়গুলোকে এড়িয়ে চলুন। নিজের ফোকাসকে শক্তিশালী করুন।" },
+  { en: "In the digital age, attention is the ultimate currency.", bn: "ডিজিটাল যুগে মনোযোগই হলো চূড়ান্ত সম্পদ।" },
+  { en: "Your screen time is the rate at which you sell your potential.", bn: "আপনার স্ক্রিন টাইম হলো আপনার সম্ভাবনা বিক্রি করার হার।" }
+];
+
+export default function App() {
+  // Application States
+  const [lang, setLang] = useState('en');
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [activeTab, setActiveTab] = useState('dashboard');
+  
+  // Custom Apps List state
+  const [apps, setApps] = useState([
+    { id: '1', name: 'Facebook', package: 'com.facebook.katana', locked: false, lockDuration: 0, timeRemaining: 0, icon: '🌐' },
+    { id: '2', name: 'Instagram', package: 'com.instagram.android', locked: false, lockDuration: 0, timeRemaining: 0, icon: '📸' },
+    { id: '3', name: 'TikTok', package: 'com.zhiliaoapp.musically', locked: false, lockDuration: 0, timeRemaining: 0, icon: '🎵' },
+    { id: '4', name: 'YouTube', package: 'com.google.android.youtube', locked: false, lockDuration: 0, timeRemaining: 0, icon: '🎥' },
+    { id: '5', name: 'Reddit', package: 'com.reddit.frontpage', locked: false, lockDuration: 0, timeRemaining: 0, icon: '🤖' }
+  ]);
+
+  const [newAppName, setNewAppName] = useState('');
+  
+  // App Lock Action Form
+  const [selectedAppId, setSelectedAppId] = useState('1');
+  const [lockHours, setLockHours] = useState(1);
+  const [lockMinutes, setLockMinutes] = useState(0);
+  
+  // Security Toggles
+  const [antiUninstallActive, setAntiUninstallActive] = useState(true);
+  const [deepFocusActive, setDeepFocusActive] = useState(false);
+  const [focusTimer, setFocusTimer] = useState(1500); // 25 mins deep focus
+  const [focusTimerRunning, setFocusTimerRunning] = useState(false);
+
+  // Overlay message triggers (instead of alerts)
+  const [modalMessage, setModalMessage] = useState(null);
+  const [confirmLockData, setConfirmLockData] = useState(null);
+
+  // Dashboard Stats
+  const [streakDays, setStreakDays] = useState(14);
+  const [focusIndex, setFocusIndex] = useState(88); // Scale of 100
+  const [hoursSaved, setHoursSaved] = useState(4.2);
+
+  // Calendar tracker simulation
+  const [calendarDays, setCalendarDays] = useState([
+    { day: 'Mon', status: 'completed' },
+    { day: 'Tue', status: 'completed' },
+    { day: 'Wed', status: 'completed' },
+    { day: 'Thu', status: 'completed' },
+    { day: 'Fri', status: 'completed' },
+    { day: 'Sat', status: 'pending' },
+    { day: 'Sun', status: 'pending' }
+  ]);
+
+  // Current selected quote index
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  // Sound effects emulation visual indicator
+  const [hudAlert, setHudAlert] = useState(null);
+
+  const t = TRANSLATIONS[lang];
+
+  // Tick timers every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // 1. Update Lock Timers
+      setApps(prevApps => 
+        prevApps.map(app => {
+          if (app.locked && app.timeRemaining > 0) {
+            return { ...app, timeRemaining: app.timeRemaining - 1 };
+          } else if (app.locked && app.timeRemaining <= 0) {
+            return { ...app, locked: false, lockDuration: 0, timeRemaining: 0 };
+          }
+          return app;
+        })
+      );
+
+      // 2. Update Focus Timer
+      if (deepFocusActive && focusTimerRunning) {
+        setFocusTimer(prev => {
+          if (prev <= 1) {
+            setFocusTimerRunning(false);
+            setDeepFocusActive(false);
+            showHudAlert("DEEP FOCUS PROTOCOL SECURED", "green");
+            setStreakDays(s => s + 1);
+            setFocusIndex(f => Math.min(100, f + 5));
+            setHoursSaved(h => h + 0.4);
+            return 1500;
+          }
+          return prev - 1;
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [deepFocusActive, focusTimerRunning]);
+
+  // Periodic motivational quote change
+  useEffect(() => {
+    const quoteInterval = setInterval(() => {
+      setQuoteIndex(prev => (prev + 1) % MOTIVATIONAL_QUOTES.length);
+    }, 15000);
+    return () => clearInterval(quoteInterval);
+  }, []);
+
+  const triggerNotification = (msg) => {
+    setModalMessage(msg);
+    setTimeout(() => {
+      setModalMessage(null);
+    }, 4000);
+  };
+
+  const showHudAlert = (text, type = "blue") => {
+    setHudAlert({ text, type });
+    setTimeout(() => setHudAlert(null), 3000);
+  };
+
+  // Lock creation handlers
+  const initiateAppLock = () => {
+    const app = apps.find(a => a.id === selectedAppId);
+    if (!app) return;
+
+    if (lockHours === 0 && lockMinutes === 0) {
+      triggerNotification("Please select a lock duration greater than 0.");
+      return;
+    }
+
+    setConfirmLockData({
+      appId: selectedAppId,
+      appName: app.name,
+      hours: lockHours,
+      minutes: lockMinutes
+    });
+  };
+
+  const executeLockConfirm = () => {
+    if (!confirmLockData) return;
+
+    const totalSeconds = (confirmLockData.hours * 3600) + (confirmLockData.minutes * 60);
+
+    setApps(prevApps => 
+      prevApps.map(app => {
+        if (app.id === confirmLockData.appId) {
+          return {
+            ...app,
+            locked: true,
+            lockDuration: totalSeconds,
+            timeRemaining: totalSeconds
+          };
+        }
+        return app;
+      })
+    );
+
+    setFocusIndex(f => Math.min(100, f + 3));
+    showHudAlert(`${confirmLockData.appName} ${t.lockSuccess}`, "red");
+    setConfirmLockData(null);
+  };
+
+  const tryToUnlockApp = (appName) => {
+    showHudAlert(t.unlockFailed, "yellow");
+    triggerNotification(t.unlockFailed);
+  };
+
+  // Anti uninstall protection trigger simulation
+  const handleTryUninstall = () => {
+    showHudAlert(t.uninstallationLocked, "red");
+    triggerNotification(t.uninstallationLocked);
+  };
+
+  // Add custom app to registry
+  const handleAddApp = (e) => {
+    e.preventDefault();
+    if (!newAppName.trim()) return;
+
+    const randomIcon = ["⚡", "🛡️", "🔗", "💬", "🎮", "👾", "📈", "🎵", "💼"][Math.floor(Math.random() * 9)];
+    const packageSim = `com.quantum.${newAppName.toLowerCase().replace(/\s+/g, '')}`;
+
+    const newApp = {
+      id: Date.now().toString(),
+      name: newAppName,
+      package: packageSim,
+      locked: false,
+      lockDuration: 0,
+      timeRemaining: 0,
+      icon: randomIcon
+    };
+
+    setApps([...apps, newApp]);
+    setSelectedAppId(newApp.id);
+    setNewAppName('');
+    showHudAlert(`Registered ${newAppName} in quantum vault`, "blue");
+  };
+
+  // Deep focus triggers
+  const toggleDeepFocus = () => {
+    if (!deepFocusActive) {
+      setDeepFocusActive(true);
+      setFocusTimerRunning(true);
+      showHudAlert(t.focusInit, "green");
+    } else {
+      setDeepFocusActive(false);
+      setFocusTimerRunning(false);
+      showHudAlert(t.focusTerminated, "yellow");
+    }
+  };
+
+  const formatTime = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+
+    const formattedH = h > 0 ? `${h}${t.hoursAbbrev} ` : "";
+    const formattedM = m > 0 ? `${m}${t.minutesAbbrev} ` : "";
+    const formattedS = `${s}${t.secondsAbbrev}`;
+
+    return `${formattedH}${formattedM}${formattedS}`;
+  };
+
+  return (
+    <div className={`min-h-screen font-sans transition-colors duration-500 flex justify-center items-center p-2 sm:p-6 ${
+      isDarkMode 
+        ? 'bg-gradient-to-tr from-slate-950 via-slate-900 to-zinc-950 text-slate-100' 
+        : 'bg-gradient-to-tr from-slate-100 via-slate-50 to-emerald-50 text-slate-900'
+    }`}>
+      
+      {/* Device frame container */}
+      <div className={`relative w-full max-w-lg rounded-[40px] shadow-2xl border-4 overflow-hidden flex flex-col transition-all duration-300 ${
+        isDarkMode 
+          ? 'bg-slate-950/95 border-slate-800 shadow-emerald-950/20' 
+          : 'bg-white border-slate-200 shadow-slate-300/50'
+      }`} style={{ height: '840px' }}>
+        
+        {/* Device Status Bar */}
+        <div className={`h-8 px-6 flex justify-between items-center text-xs font-mono border-b ${
+          isDarkMode ? 'bg-slate-900/50 border-slate-800/80 text-emerald-500' : 'bg-slate-100 border-slate-200 text-slate-600'
+        }`}>
+          <div className="flex items-center gap-1.5 font-bold">
+            <Smartphone className="w-3..5 h-3.5" />
+            <span>AETHER OS v4.9</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span>🛡️ BIOMETRIC_ON</span>
+            <span>9:57 PM</span>
+          </div>
+        </div>
+
+        {/* HUD Overlay Alert */}
+        {hudAlert && (
+          <div className={`absolute top-10 left-4 right-4 z-50 p-3 rounded-xl border flex items-center gap-2 shadow-lg backdrop-blur-md transition-all duration-300 animate-pulse ${
+            hudAlert.type === 'red' 
+              ? 'bg-rose-950/90 border-rose-500 text-rose-200' 
+              : hudAlert.type === 'green'
+              ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
+              : hudAlert.type === 'yellow'
+              ? 'bg-amber-950/90 border-amber-500 text-amber-200'
+              : 'bg-cyan-950/90 border-cyan-500 text-cyan-200'
+          }`}>
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 animate-bounce" />
+            <div className="text-xs font-mono font-semibold tracking-wider">{hudAlert.text}</div>
+          </div>
+        )}
+
+        {/* System Error / Status Notification Banner */}
+        {modalMessage && (
+          <div className="absolute top-12 left-6 right-6 z-50 bg-slate-900 border border-emerald-500/50 text-emerald-400 p-4 rounded-2xl shadow-xl flex items-start gap-3 backdrop-blur-xl animate-fade-in">
+            <Shield className="w-5 h-5 mt-0.5 text-emerald-400 flex-shrink-0" />
+            <div className="text-xs font-mono flex-1">
+              <span className="font-bold text-white block mb-1">SYSTEM NOTIFICATION</span>
+              {modalMessage}
+            </div>
+            <button onClick={() => setModalMessage(null)} className="hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* App Lock Confirmation Modal */}
+        {confirmLockData && (
+          <div className="absolute inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+            <div className="bg-slate-900 border border-rose-500/40 p-6 rounded-3xl w-full max-w-sm flex flex-col text-center">
+              <div className="mx-auto w-16 h-16 bg-rose-950/50 border border-rose-500/50 rounded-full flex items-center justify-center mb-4">
+                <LockKeyhole className="w-8 h-8 text-rose-400" />
+              </div>
+              
+              <h3 className="text-lg font-bold font-mono tracking-wider text-rose-400 mb-1">
+                {t.lockConfirmTitle}
+              </h3>
+              <p className="text-xs text-slate-400 mb-6 font-sans">
+                {t.lockConfirmDesc}
+              </p>
+
+              <div className="bg-slate-950 p-4 rounded-2xl mb-6 border border-slate-800 text-left">
+                <div className="flex justify-between text-xs text-slate-500 mb-1">
+                  <span>Target Registry:</span>
+                  <span className="text-slate-300 font-bold">{confirmLockData.appName}</span>
+                </div>
+                <div className="flex justify-between text-xs text-slate-500">
+                  <span>Duration set:</span>
+                  <span className="text-emerald-400 font-bold">
+                    {confirmLockData.hours}h {confirmLockData.minutes}m
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+                <button 
+                  onClick={() => setConfirmLockData(null)}
+                  className="py-3 rounded-xl border border-slate-800 hover:bg-slate-800 text-slate-300 font-bold transition"
+                >
+                  {t.cancel}
+                </button>
+                <button 
+                  onClick={executeLockConfirm}
+                  className="py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold transition shadow-lg shadow-rose-900/30"
+                >
+                  {t.confirm}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Application Header */}
+        <header className={`px-6 pt-5 pb-4 flex justify-between items-center border-b ${
+          isDarkMode ? 'border-slate-900 bg-slate-950/60' : 'border-slate-200 bg-white/60'
+        } backdrop-blur-md z-10`}>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <Shield className={`w-5 h-5 ${isDarkMode ? 'text-emerald-400' : 'text-emerald-600'} animate-pulse`} />
+              <h1 className="text-sm font-black tracking-widest font-mono text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500">
+                {t.appName}
+              </h1>
+            </div>
+            <p className="text-[9px] font-mono tracking-tight text-slate-400 uppercase mt-0.5">{t.tagline}</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Lang switcher */}
+            <button 
+              onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
+              className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${
+                isDarkMode ? 'bg-slate-900 hover:bg-slate-800 text-emerald-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="font-mono text-[10px]">{lang === 'en' ? 'BN' : 'EN'}</span>
+            </button>
+
+            {/* Dark/Light mode switcher */}
+            <button 
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className={`p-2 rounded-xl transition ${
+                isDarkMode ? 'bg-slate-900 hover:bg-slate-800 text-amber-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
+        </header>
+
+        {/* Dynamic App Content Body */}
+        <main className="flex-1 overflow-y-auto p-5 space-y-5">
+          
+          {/* Motivational Reminders Header block */}
+          <div className={`p-4 rounded-3xl border relative overflow-hidden transition-all duration-300 ${
+            isDarkMode 
+              ? 'bg-slate-900/40 border-slate-800/80 hover:border-emerald-500/30' 
+              : 'bg-white border-slate-200 hover:border-emerald-500/25'
+          }`}>
+            <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-500/5 blur-3xl rounded-full"></div>
+            <div className="flex items-start gap-3">
+              <span className="text-xl">💡</span>
+              <div>
+                <p className={`text-xs italic leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                  "{MOTIVATIONAL_QUOTES[quoteIndex][lang]}"
+                </p>
+                <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-emerald-400/80 block mt-2">
+                  🛡️ {t.quoteAuthor} // STATUS: ACTIVE
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* ==================== TAB 1: DASHBOARD ==================== */}
+          {activeTab === 'dashboard' && (
+            <div className="space-y-5 animate-fade-in">
+              {/* Quick High-Tech Metric Cards */}
+              <div className="grid grid-cols-3 gap-3">
+                
+                {/* Discipline Streak Card */}
+                <div className={`p-3 rounded-2xl border text-center transition ${
+                  isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200'
+                }`}>
+                  <div className="flex justify-center mb-1">
+                    <Flame className="w-5 h-5 text-orange-500 animate-bounce" />
+                  </div>
+                  <span className={`text-[9px] font-mono uppercase block ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {t.streak}
+                  </span>
+                  <span className="text-lg font-bold font-mono text-orange-500">
+                    {streakDays} {t.days}
+                  </span>
+                </div>
+
+                {/* Focus score card */}
+                <div className={`p-3 rounded-2xl border text-center transition ${
+                  isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200'
+                }`}>
+                  <div className="flex justify-center mb-1">
+                    <TrendingUp className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <span className={`text-[9px] font-mono uppercase block ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {t.focusScore}
+                  </span>
+                  <span className="text-lg font-bold font-mono text-emerald-400">
+                    {focusIndex}%
+                  </span>
+                </div>
+
+                {/* Repurposed time saved */}
+                <div className={`p-3 rounded-2xl border text-center transition ${
+                  isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200'
+                }`}>
+                  <div className="flex justify-center mb-1">
+                    <Award className="w-5 h-5 text-cyan-400" />
+                  </div>
+                  <span className={`text-[9px] font-mono uppercase block ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Saved Time
+                  </span>
+                  <span className="text-lg font-bold font-mono text-cyan-400">
+                    {hoursSaved} hrs
+                  </span>
+                </div>
+
+              </div>
+
+              {/* Anti-Uninstall & Core Lock Highlight */}
+              <div className="p-4 rounded-3xl bg-gradient-to-r from-red-950/30 to-rose-950/30 border border-rose-500/20">
+                <div className="flex justify-between items-center mb-2">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-rose-500" />
+                    <h3 className="text-xs font-bold font-mono text-rose-400 tracking-wider">
+                      {t.antiUninstall}
+                    </h3>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase ${
+                    antiUninstallActive 
+                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
+                      : 'bg-slate-800 text-slate-500'
+                  }`}>
+                    {antiUninstallActive ? "STRICT LOCK" : "DISABLED"}
+                  </span>
+                </div>
+                <p className="text-[10px] text-slate-400 leading-relaxed mb-3">
+                  {t.antiUninstallDesc}
+                </p>
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] font-mono text-slate-500">Android Admin Overlay Protocol</span>
+                  <button 
+                    onClick={() => {
+                      setAntiUninstallActive(!antiUninstallActive);
+                      showHudAlert(antiUninstallActive ? "Anti-Uninstall Deactivated" : "Anti-Uninstall Hard-Locked", antiUninstallActive ? "yellow" : "red");
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-[10px] font-mono font-bold transition ${
+                      antiUninstallActive 
+                        ? 'bg-rose-950 text-rose-400 border border-rose-500/40' 
+                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                    }`}
+                  >
+                    {antiUninstallActive ? "Deactivate Overlord" : "Bind Security"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Active Locked Apps List */}
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-slate-400">
+                    {t.activeLocks} ({apps.filter(a => a.locked).length})
+                  </h3>
+                  <button 
+                    onClick={() => setActiveTab('applock')}
+                    className="text-[10px] font-mono text-emerald-400 hover:underline flex items-center gap-0.5"
+                  >
+                    Manage Vault <ChevronRight className="w-3 h-3" />
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {apps.filter(a => a.locked).length === 0 ? (
+                    <div className={`p-4 rounded-2xl border border-dashed text-center ${
+                      isDarkMode ? 'border-slate-800 bg-slate-950/20' : 'border-slate-200 bg-slate-50'
+                    }`}>
+                      <Unlock className="w-6 h-6 text-slate-600 mx-auto mb-2" />
+                      <p className="text-xs text-slate-500 font-mono">No apps are currently locked. Ready to protect.</p>
+                    </div>
+                  ) : (
+                    apps.filter(a => a.locked).map(app => (
+                      <div key={app.id} className="p-3 rounded-2xl border border-rose-500/20 bg-slate-900/60 flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-lg">{app.icon}</span>
+                          <div>
+                            <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                              {app.name} <span className="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+                            </h4>
+                            <p className="text-[9px] font-mono text-slate-500">{app.package}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-rose-400">
+                            <Timer className="w-3.5 h-3.5" />
+                            {formatTime(app.timeRemaining)}
+                          </div>
+                          <button 
+                            onClick={() => tryToUnlockApp(app.name)}
+                            className="text-[8px] font-mono text-slate-500 underline hover:text-slate-400"
+                          >
+                            Force Bypass
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Weekly Synapse Consistency Log */}
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-slate-400">
+                    {t.dailyConsistency}
+                  </h3>
+                  <span className="text-[9px] font-mono bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                    Streak: +{streakDays}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-7 gap-2">
+                  {calendarDays.map((d, idx) => (
+                    <div key={idx} className="flex flex-col items-center">
+                      <span className="text-[10px] font-mono text-slate-500 mb-1.5">{d.day}</span>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center border text-xs font-mono ${
+                        d.status === 'completed'
+                          ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-400'
+                          : d.status === 'failed'
+                          ? 'bg-rose-950/40 border-rose-500/50 text-rose-400'
+                          : 'bg-slate-900/50 border-slate-800 text-slate-600'
+                      }`}>
+                        {d.status === 'completed' ? '✓' : d.status === 'failed' ? '✗' : idx === 5 ? '●' : ''}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Anti-Uninstall Overlay Simulation Button */}
+              <div className="flex justify-center pt-2">
+                <button 
+                  onClick={handleTryUninstall}
+                  className="px-5 py-3 rounded-2xl bg-slate-900 border border-red-500/40 text-red-400 hover:bg-slate-850 transition duration-300 font-mono text-xs font-semibold flex items-center gap-2 shadow-lg shadow-red-950/10"
+                >
+                  <Trash2 className="w-4 h-4 text-red-500 animate-pulse" />
+                  Test Device Uninstallation
+                </button>
+              </div>
+
+            </div>
+          )}
+
+          {/* ==================== TAB 2: APP LOCK ==================== */}
+          {activeTab === 'applock' && (
+            <div className="space-y-5 animate-fade-in">
+              {/* App Selector Custom Timer Form */}
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <div className="flex items-center gap-1.5 mb-3 border-b border-slate-800 pb-2">
+                  <Lock className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-xs font-bold font-mono uppercase text-emerald-400">
+                    {t.lockApp}
+                  </h3>
+                </div>
+
+                <div className="space-y-4">
+                  {/* Dropdown Selection */}
+                  <div>
+                    <label className="text-[10px] font-mono text-slate-500 block mb-1.5">{t.selectApp}</label>
+                    <select 
+                      value={selectedAppId} 
+                      onChange={(e) => setSelectedAppId(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-emerald-500"
+                    >
+                      {apps.map(app => (
+                        <option key={app.id} value={app.id}>
+                          {app.icon} {app.name} ({app.locked ? "LOCKED" : "UNLOCKED"})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Timer input selectors */}
+                  <div>
+                    <label className="text-[10px] font-mono text-slate-500 block mb-1.5">{t.setTimer}</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      
+                      {/* Hours */}
+                      <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <span className="text-[10px] font-mono text-slate-500">Hours</span>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => setLockHours(h => Math.max(0, h - 1))}
+                            className="p-1 hover:bg-slate-800 text-xs text-slate-400 font-bold rounded"
+                          >
+                            -
+                          </button>
+                          <span className="text-xs font-mono font-bold text-white">{lockHours}</span>
+                          <button 
+                            onClick={() => setLockHours(h => Math.min(24, h + 1))}
+                            className="p-1 hover:bg-slate-800 text-xs text-slate-400 font-bold rounded"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Minutes */}
+                      <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <span className="text-[10px] font-mono text-slate-500">Minutes</span>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => setLockMinutes(m => Math.max(0, m - 5))}
+                            className="p-1 hover:bg-slate-800 text-xs text-slate-400 font-bold rounded"
+                          >
+                            -
+                          </button>
+                          <span className="text-xs font-mono font-bold text-white">{lockMinutes}</span>
+                          <button 
+                            onClick={() => setLockMinutes(m => Math.min(55, m + 5))}
+                            className="p-1 hover:bg-slate-800 text-xs text-slate-400 font-bold rounded"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* Activate Lock Button */}
+                  <button 
+                    onClick={initiateAppLock}
+                    className="w-full py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white rounded-2xl font-mono text-xs font-bold tracking-wider shadow-lg shadow-emerald-950/20 transition flex items-center justify-center gap-2"
+                  >
+                    <Shield className="w-4 h-4" />
+                    {t.activate}
+                  </button>
+                </div>
+              </div>
+
+              {/* Registry Add App block */}
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <Plus className="w-4 h-4 text-cyan-400" />
+                  <h3 className="text-xs font-bold font-mono uppercase text-cyan-400">
+                    {t.addCustomApp}
+                  </h3>
+                </div>
+
+                <form onSubmit={handleAddApp} className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={newAppName}
+                    onChange={(e) => setNewAppName(e.target.value)}
+                    placeholder={t.addNewAppPlaceholder}
+                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500"
+                  />
+                  <button 
+                    type="submit"
+                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 rounded-xl font-mono text-xs font-bold transition"
+                  >
+                    Add
+                  </button>
+                </form>
+              </div>
+
+              {/* Entire registries states */}
+              <div className="space-y-2.5">
+                <h3 className="text-[10px] font-mono text-slate-500 uppercase tracking-widest block pl-1">
+                  {t.lockedAppsLabel} ({apps.length})
+                </h3>
+
+                <div className="space-y-2">
+                  {apps.map(app => (
+                    <div key={app.id} className="p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-lg">{app.icon}</span>
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                            {app.name}
+                            {app.locked && <span className="text-[9px] font-mono text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded-full border border-rose-500/20">LOCKED</span>}
+                          </h4>
+                          <p className="text-[9px] font-mono text-slate-600">{app.package}</p>
+                        </div>
+                      </div>
+
+                      {app.locked ? (
+                        <div className="text-right">
+                          <span className="text-[10px] font-mono text-rose-400 font-bold block">{formatTime(app.timeRemaining)}</span>
+                          <button 
+                            onClick={() => tryToUnlockApp(app.name)}
+                            className="text-[8px] font-mono text-slate-500 hover:text-slate-400 underline"
+                          >
+                            Bypass Shield
+                          </button>
+                        </div>
+                      ) : (
+                        <button 
+                          onClick={() => {
+                            setSelectedAppId(app.id);
+                            showHudAlert(`Ready to lock ${app.name}`, "blue");
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-mono hover:text-white transition"
+                        >
+                          Select
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* ==================== TAB 3: DEEP FOCUS ==================== */}
+          {activeTab === 'focus' && (
+            <div className="space-y-5 animate-fade-in text-center">
+              
+              {/* Giant countdown timer */}
+              <div className={`p-8 rounded-[36px] border relative overflow-hidden transition-all duration-500 ${
+                deepFocusActive 
+                  ? 'bg-radial-gradient from-emerald-950/20 to-slate-950 border-emerald-500/40 shadow-xl shadow-emerald-950/20' 
+                  : 'bg-slate-900/30 border-slate-800'
+              }`}>
+                {/* Rotating high-tech background circle */}
+                <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border-2 border-dashed rounded-full pointer-events-none opacity-10 ${
+                  deepFocusActive ? 'animate-spin border-emerald-400' : 'border-slate-600'
+                }`}></div>
+
+                <div className="relative z-10 space-y-4">
+                  <div className="flex justify-center">
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-all ${
+                      deepFocusActive 
+                        ? 'bg-emerald-950/50 border-emerald-500 text-emerald-400 animate-pulse' 
+                        : 'bg-slate-950 border-slate-800 text-slate-500'
+                    }`}>
+                      <Timer className="w-8 h-8" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className={`text-4xl font-extrabold tracking-widest font-mono ${deepFocusActive ? 'text-emerald-400' : 'text-slate-400'}`}>
+                      {Math.floor(focusTimer / 60).toString().padStart(2, '0')}:
+                      {(focusTimer % 60).toString().padStart(2, '0')}
+                    </h2>
+                    <p className="text-[10px] font-mono tracking-widest text-slate-500 uppercase mt-1">
+                      {deepFocusActive ? "Deep Focus Field Active" : "Field Offline"}
+                    </p>
+                  </div>
+
+                  <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed px-4">
+                    {t.focusTimerDesc}
+                  </p>
+
+                  <div className="pt-2">
+                    <button 
+                      onClick={toggleDeepFocus}
+                      className={`px-8 py-3.5 rounded-2xl font-mono text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+                        deepFocusActive 
+                          ? 'bg-rose-950 text-rose-400 border border-rose-500/40 hover:bg-rose-900' 
+                          : 'bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white shadow-lg shadow-emerald-950/30'
+                      }`}
+                    >
+                      {deepFocusActive ? t.stopFocus : t.startFocus}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Distraction blockers checklist list info */}
+              <div className={`p-4 rounded-3xl border text-left space-y-3 transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <h3 className="text-xs font-bold font-mono text-slate-400 uppercase tracking-widest">
+                  Deep Focus Protocols Active
+                </h3>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <span>Notification Engine Suppressed</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <span>Overlay System Level Locked</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <span>System Sound Bypass restricted</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* ==================== TAB 4: ANALYTICS ==================== */}
+          {activeTab === 'analytics' && (
+            <div className="space-y-5 animate-fade-in">
+              {/* Analytics Summary */}
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-slate-400">
+                    {t.productivityLevel}
+                  </h3>
+                  <span className="text-xs font-mono text-emerald-400">88.4 MHz</span>
+                </div>
+
+                {/* Graph bars representation */}
+                <div className="h-28 flex items-end justify-between gap-3 pt-2">
+                  {[45, 60, 35, 85, 50, 70, 90].map((height, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                      <div className="w-full relative rounded-t-md overflow-hidden bg-slate-950 border border-slate-800" style={{ height: '70px' }}>
+                        <div 
+                          className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-emerald-600 to-cyan-400 transition-all duration-1000"
+                          style={{ height: `${height}%` }}
+                        ></div>
+                      </div>
+                      <span className="text-[10px] font-mono text-slate-500">M{i+1}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Statistics details lists */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className={`p-4 rounded-2xl border transition ${
+                  isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+                }`}>
+                  <span className="text-[10px] font-mono text-slate-500 block mb-1">STREAK HEALTH</span>
+                  <span className="text-xl font-bold font-mono text-emerald-400">92%</span>
+                </div>
+
+                <div className={`p-4 rounded-2xl border transition ${
+                  isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+                }`}>
+                  <span className="text-[10px] font-mono text-slate-500 block mb-1">TOTAL REDIRECTS</span>
+                  <span className="text-xl font-bold font-mono text-amber-500">4,129 blocked</span>
+                </div>
+              </div>
+
+              {/* Discipline Log list */}
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-slate-400 mb-3">
+                  Quantum Vault Audit logs
+                </h3>
+
+                <div className="space-y-2 text-[11px] font-mono">
+                  <div className="flex justify-between border-b border-slate-800 pb-2">
+                    <span className="text-slate-400">Instagram Lock Executed</span>
+                    <span className="text-emerald-400">+50 EXP</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-800 pb-2">
+                    <span className="text-slate-400">TikTok Lock Executed</span>
+                    <span className="text-emerald-400">+50 EXP</span>
+                  </div>
+                  <div className="flex justify-between border-b border-slate-800 pb-2">
+                    <span className="text-slate-400">Unauthorized App Bypass attempt</span>
+                    <span className="text-red-400">BLOCKSECURED</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* ==================== TAB 5: SETTINGS ==================== */}
+          {activeTab === 'settings' && (
+            <div className="space-y-5 animate-fade-in text-xs font-mono">
+              <div className={`p-4 rounded-3xl border transition ${
+                isDarkMode ? 'bg-slate-900/30 border-slate-800' : 'bg-white border-slate-200'
+              } space-y-4`}>
+                
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Aether Shield Preferences
+                </h3>
+
+                {/* Secure overlay option */}
+                <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                  <div>
+                    <span className="text-slate-200 block mb-0.5">Notification Filter HUD</span>
+                    <span className="text-[10px] text-slate-500">Block notifications in system drop tray</span>
+                  </div>
+                  <input type="checkbox" defaultChecked className="accent-emerald-500" />
+                </div>
+
+                {/* Hardlock Override */}
+                <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                  <div>
+                    <span className="text-slate-200 block mb-0.5">Biometric Re-Authorization</span>
+                    <span className="text-[10px] text-slate-500">Require fingerprint for changes</span>
+                  </div>
+                  <input type="checkbox" defaultChecked className="accent-emerald-500" />
+                </div>
+
+                {/* Sound profile */}
+                <div className="flex justify-between items-center">
+                  <div>
+                    <span className="text-slate-200 block mb-0.5">Haptic Shield Feedback</span>
+                    <span className="text-[10px] text-slate-500">Vibrate during blocked apps access</span>
+                  </div>
+                  <input type="checkbox" defaultChecked className="accent-emerald-500" />
+                </div>
+
+              </div>
+
+              {/* Device Administration Overlord Details */}
+              <div className="p-4 rounded-3xl bg-red-950/10 border border-red-500/20 space-y-3">
+                <div className="flex items-center gap-2 text-red-400">
+                  <Shield className="w-4 h-4" />
+                  <span className="font-bold uppercase tracking-widest">Device Admin Active</span>
+                </div>
+                <p className="text-[10px] text-slate-400 leading-relaxed">
+                  Aether Discipline is configured as an Android device administrative lock controller. This disables manual force stopping or package clearance in standard settings layout without biometrics.
+                </p>
+              </div>
+
+            </div>
+          )}
+
+        </main>
+
+        {/* Global Bottom Navigation System */}
+        <nav className={`px-4 py-3.5 border-t flex justify-around items-center transition-all ${
+          isDarkMode ? 'bg-slate-950 border-slate-900' : 'bg-white border-slate-200'
+        }`}>
+          
+          {/* Dashboard Icon */}
+          <button 
+            onClick={() => setActiveTab('dashboard')}
+            className={`flex flex-col items-center gap-1 transition ${
+              activeTab === 'dashboard' 
+                ? 'text-emerald-400' 
+                : isDarkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            <Shield className="w-5 h-5" />
+            <span className="text-[9px] font-mono font-bold tracking-tight uppercase">{t.dashboard}</span>
+          </button>
+
+          {/* App Lock Icon */}
+          <button 
+            onClick={() => setActiveTab('applock')}
+            className={`flex flex-col items-center gap-1 transition ${
+              activeTab === 'applock' 
+                ? 'text-emerald-400' 
+                : isDarkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            <Lock className="w-5 h-5" />
+            <span className="text-[9px] font-mono font-bold tracking-tight uppercase">Shields</span>
+          </button>
+
+          {/* Deep Focus Icon */}
+          <button 
+            onClick={() => setActiveTab('focus')}
+            className={`flex flex-col items-center gap-1 transition ${
+              activeTab === 'focus' 
+                ? 'text-emerald-400' 
+                : isDarkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            <Timer className="w-5 h-5" />
+            <span className="text-[9px] font-mono font-bold tracking-tight uppercase">Focus</span>
+          </button>
+
+          {/* Analytics Icon */}
+          <button 
+            onClick={() => setActiveTab('analytics')}
+            className={`flex flex-col items-center gap-1 transition ${
+              activeTab === 'analytics' 
+                ? 'text-emerald-400' 
+                : isDarkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            <TrendingUp className="w-5 h-5" />
+            <span className="text-[9px] font-mono font-bold tracking-tight uppercase">Synapse</span>
+          </button>
+
+          {/* Settings Icon */}
+          <button 
+            onClick={() => setActiveTab('settings')}
+            className={`flex flex-col items-center gap-1 transition ${
+              activeTab === 'settings' 
+                ? 'text-emerald-400' 
+                : isDarkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            <Settings className="w-5 h-5" />
+            <span className="text-[9px] font-mono font-bold tracking-tight uppercase">Config</span>
+          </button>
+
+        </nav>
+
+        {/* High-Tech virtual home indicator button */}
+        <div className={`h-4 w-full flex justify-center items-center ${isDarkMode ? 'bg-slate-950' : 'bg-white'}`}>
+          <div className="w-24 h-1 bg-slate-800 rounded-full"></div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
